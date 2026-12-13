@@ -133,6 +133,7 @@ public class MainActivity extends Activity implements SensorEventListener {
             toast("Compass unavailable. Use manual angle mode.");return;
         }
         if(!usingStep && accel==null){toast("No usable motion sensor.");return;}
+        if(boundary && steps>0)addCorner();
         if(boundary && compass)legHeading=heading;
         tracking=true;startTime=SystemClock.elapsedRealtimeNanos();lastStep=0;high=false;
         source=usingStep?"Android step detector":"Accelerometer estimate";refresh();
