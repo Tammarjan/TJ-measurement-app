@@ -1,15 +1,17 @@
-# TJ Measurement v1.0
+# TJ Measurement v2.0 — experimental visual ground tracking
 
-Offline Android walking measurement for rooms and land. No GPS, Internet, mobile network, Wi-Fi, camera or root required. The optional Android step detector uses physical activity recognition; otherwise the accelerometer estimates steps.
+No GPS, step count, Internet, Wi-Fi, root or ARCore. Uses the rear camera, OpenCV optical flow, gravity alignment and a planar ground model. The initial measured lens-to-ground height supplies metric scale. Horizontal displacement is distinct from vertical height; the latter is estimated by image scale. The phone can move without walking.
 
-## Usage
-1. Select straight distance or land/room boundary.
-2. Walk a known straight test distance (preferably 10–30 m), tap Calibrate step length, enter actual metres, then reset.
-3. Hold the phone flat, with its top pointing in your walking direction.
-4. Start at one corner. Walk each straight edge, mark corner, turn, and resume. Compass mode locks the bearing per leg. Manual angle mode works without a compass; use bearings 0 up, 90 right, 180 down, 270 left for a rectangle.
-5. Return to the exact starting point, finish and inspect the closure gap. Save a named local record or copy the report.
+## Setup / use
+- Set actual lens height in metres using a tape (0.15–2.5 m).
+- Aim rear camera straight down, screen upward, over textured flat ground in good light. Wait for LIVE before moving. Keep near level, move slowly and maintain view overlap.
+- Distance mode shows net horizontal displacement, right X and forward Y relative to initial orientation. Going back reduces net distance.
+- Boundary mode: mark every corner with good tracking, return to start, Finish. Area is computed from the marked polygon, closed by a straight line. A big closure gap makes the result suspect.
+- Lost tracking freezes the estimate and marks it invalid; reset rather than guessing missing movement. No resuming through missing frames.
+- Copy result/report to retain results. V1's step-based code and stored records are not accessible through V2's new interface.
 
-Metres, feet, km, square metres, square feet, acres, hectares. The app pauses when backgrounded. Area is the shoelace estimate of the vertices with a straight closing line. Large closure gaps, crossing edges, changing step lengths and slopes make results unreliable. Not for legal property surveys or precise construction.
+## Limitations
+No guarantee of 1 cm or 100% accuracy. Camera FOV is estimated from reported view angles; actual lens distortion, focus, poor texture, shadows, moving objects, uneven or sloping ground and noisy gravity can cause errors. Vertical-only movement is mathematically excluded in the ideal planar model, but real measurements can still show leakage. Drift accumulates over long distances; not suitable for legal surveys or exact construction. Keep the app foreground. Do not walk while looking only at the screen.
 
-## Build / install
-Use the [Android APK workflow](https://github.com/Tammarjan/TJ-measurement-app/actions/workflows/android.yml). Download the artifact from a successful run and extract the APK. Or build locally with JDK 17, Android SDK 35 and Gradle 8.9: `gradle assembleDebug`. Debug signing keys can differ across build runners, requiring uninstall/reinstall; copy records before uninstalling.
+## Build
+GitHub Actions: [Android APK](https://github.com/Tammarjan/TJ-measurement-app/actions/workflows/android.yml). Extract the APK from the successful V2 artifact. Debug signing may vary by runner; if Android reports a signing mismatch, copy old records before uninstalling V1. Build requires Internet for dependency download; running the app does not.
